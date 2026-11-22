@@ -180,6 +180,7 @@ html:not([data-theme="light"]) body::after{background:linear-gradient(100deg,rgb
 .seg button{font-family:var(--fpx);font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:transparent;border:0;border-radius:999px;padding:4px 11px;cursor:pointer;transition:all .2s}
 .seg button:hover{color:var(--txt);background:color-mix(in srgb,var(--txt) 5%,transparent)}
 .seg button[aria-pressed="true"]{color:var(--btnink);background:var(--btnbg);box-shadow:0 1px 2px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.3)}
+.libseg{margin-top:12px}
 /* custom .bin upload */
 .zone .fields.customf{grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr)}
 .drop{position:relative;display:flex;align-items:center;gap:10px;min-height:73px;padding:9px 30px 9px 11px;border:var(--dash);border-radius:var(--r-in);background:color-mix(in srgb,var(--txt) 2%,transparent);color:var(--mut);cursor:pointer;transition:all .2s;overflow:hidden}
@@ -788,6 +789,11 @@ html[data-theme="light"] md-menu{--md-menu-container-color:#F0EFEB;--md-list-ite
 <header class="bhead">
 <h2 class="sec">Board library</h2>
 <p id="libcount">Merged full-flash images are written at 0x0000.</p>
+<div class="seg libseg" id="libseg" role="group" aria-label="Filter boards by chip">
+<button type="button" data-chip="all" aria-pressed="true">All</button>
+<button type="button" data-chip="ESP32" aria-pressed="false">ESP32</button>
+<button type="button" data-chip="ESP32-S3" aria-pressed="false">ESP32-S3</button>
+</div>
 </header>
 <div class="libgrid" id="libgrid"></div>
 </div>
@@ -1563,9 +1569,11 @@ function hBuild(){
 }
 hBuild();
 function fwOff(f){ return (f&&typeof f.offset==='number'&&f.offset>0)?f.offset:0; }
+let libChip='all';
 function renderLibrary(){
  if(!libgrid) return;
- libgrid.innerHTML=FIRMWARE.map(f=>{
+ const list=FIRMWARE.filter(f=>libChip==='all'||f.chip===libChip);
+ libgrid.innerHTML=list.map(f=>{
    return '<article class="lcard"><div class="lmeta"><span class="lgroup">'+esc(f.group)+'</span><span class="badge">'+esc(f.chip)+'</span>'+(fwOff(f)?'<span class="badge" title="App-only image, flashed at this offset"> '+hexAddr(fwOff(f))+'</span>':'')+(f.untested?'<span class="lstatus" title="Nobody has verified this on real hardware yet — flash it, test it, and report back via the helper"><i></i>Untested</span>':'')+'</div>'
    +'<h3>'+esc(f.name)+'</h3><p>'+esc(f.desc)+'</p>'
    +'<div class="lnote'+(f.warning?' has-more':'')+'"><span class="lnote-i" aria-hidden="true">'+(f.warning?'!':'&#10003;')+'</span><span class="lnote-t" title="'+esc(f.warning||'Standard flash — no extra compatibility notes.')+'">'+esc(f.warning?(f.note||'Compatibility notes'):'No special requirements')+'</span>'+(f.warning?'<button type="button" class="lmore" data-note="'+f.id+'" aria-label="Read full notes for '+esc(f.name)+'">More</button>':'')+'</div>'
@@ -1577,7 +1585,10 @@ function renderLibrary(){
   b.onclick=()=>{ pickFirmware(id); const w=document.getElementById('workstation'); if(w) w.scrollIntoView({behavior:'smooth',block:'start'}); };
  });
  const lc=document.getElementById('libcount');
- if(lc) lc.textContent=FIRMWARE.length+' images · '+groups().length+' groups · merged full-flash images written at 0x0000.';
+ if(lc){
+  const n=list.length, img=(n===1?'1 image':n+' images');
+  lc.textContent=(libChip==='all'?img:img+' of '+FIRMWARE.length+' shown')+' · '+groups().length+' groups · merged full-flash images written at 0x0000.';
+ }
 }
 const ccopy=document.getElementById('cmdcopy');
 if(ccopy) ccopy.onclick=async()=>{ const c=document.getElementById('clicmd'); if(!c) return; try{ await navigator.clipboard.writeText(c.textContent); ccopy.textContent='Copied'; }catch(e){ ccopy.textContent='Select + Ctrl+C'; } setTimeout(()=>{ccopy.textContent='Copy command';},1500); };
@@ -1608,6 +1619,14 @@ if(notedlg){
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) noteClose();
  });
 }
+const libseg=document.getElementById('libseg');
+if(libseg) libseg.querySelectorAll('button[data-chip]').forEach(b=>{
+ b.onclick=()=>{
+  libChip=b.getAttribute('data-chip')||'all';
+  libseg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  renderLibrary();
+ };
+});
 heroSpec();
 function setT(on,msg){try{if(tdot)tdot.classList.toggle('on',!!on);if(tstatus&&msg)tstatus.textContent=msg;}catch(e){}}
 if(tcopy)tcopy.onclick=async()=>{try{await navigator.clipboard.writeText(con.textContent);tcopy.classList.add('ok');setTimeout(()=>tcopy.classList.remove('ok'),1200);}catch(e){const o=tcopy.title;tcopy.title='Select text + Ctrl+C';setTimeout(()=>tcopy.title=o,1500);}};
