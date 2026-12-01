@@ -135,6 +135,23 @@ GPIO2 is shared by the status LED, the IR emitter and the IR receiver. Do not ad
 
 Most WROOM-32 dev boards expose this through a CP210x or CH340 USB-serial chip. If Windows does not show a COM port, install the driver for that chip and use a data-capable USB cable.
 
+### Serial CLI (no buttons required)
+
+The same UART0 connection accepts Bruce's command shell. Open the port at **115200**, wait about **10 seconds** after reset for the menu task to start, then send `help`. Commands are newline-terminated.
+
+Useful commands:
+
+- `nav next` / `nav prev` — move the menu highlight
+- `nav select` / `nav esc` — enter or leave a menu
+- `options` — list the current menu entries
+- `loader list` — list applications
+- `loader open Config` — open an app by name
+- `settings` — print the current configuration
+- `screen brightness 200` — set backlight brightness (0–255)
+- `screen color rgb 255 0 0` — change the UI accent colour
+
+The CLI shares UART0 with the boot log. Nothing needs to be soldered; the CP210x or CH340 USB cable is enough.
+
 ## Power Supply
 
 - **ESP32-WROOM-32 module supply**: 3.0&ndash;3.6&nbsp;V, 3.3&nbsp;V typical. The module is not a 5&nbsp;V part.
