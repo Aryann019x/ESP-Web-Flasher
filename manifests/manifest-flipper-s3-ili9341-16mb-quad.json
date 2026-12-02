@@ -1,0 +1,1 @@
+{"builds": [{"chipFamily": "ESP32-S3", "parts": [{"offset": 0, "path": "../firmware/Flipper-esp32s3-ili9341-16mb-quad.bin"}, {"offset": 12517376, "path": "../firmware/Flipper-esp32s3-ili9341-16mb-quad-otadata.bin"}]}], "name": "Flipper ESP32-S3 + ILI9341 2.4/2.8 TFT (touch, 16MB quad PSRAM)", "new_install_prompt_erase": true, "version": "2026-12-02"}

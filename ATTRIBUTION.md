@@ -14,6 +14,7 @@ open-source projects. They are **not** covered by this repo's MIT license:
 
 - **Bruce** builds — source: https://github.com/BruceDevices/firmware
 - **Marauder** builds — source: https://github.com/justcallmekoko/ESP32Marauder
+- **Flipper** builds — source: https://github.com/Sor3nt/Flipper-Zero-ESP32-Port
 
 Each board card shows the SHA-256 of its image so downloads can be verified
 against official releases. Use these tools only on hardware and networks you
