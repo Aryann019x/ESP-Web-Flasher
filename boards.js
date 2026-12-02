@@ -72,6 +72,7 @@ const FIRMWARE = [
    name:'Marauder ESP-WROOM-32 + ST7789 2.8"',
    desc:'XPT2046 touch · 4MB flash · merged — flash at 0x0000 with Erase',
    note:'TFT inversion off',
+   warning:'This build sets TFT_INVERSION_OFF, which matches the common 2.8" ST7789 panel. If colours look inverted on your panel, it needs the inversion-on build; report the panel model and the 115200 boot log.',
    manifest:'manifests/manifest-marauder-wroom32-st7789.json',
    file:'firmware/Marauder-esp-wroom32-st7789.bin',
    sha:'798c699cbd625754bec0ca1335197cb021fd909c36163ba0394b7b22bd5b374d',
